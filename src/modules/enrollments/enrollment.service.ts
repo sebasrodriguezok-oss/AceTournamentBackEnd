@@ -101,10 +101,21 @@ export class EnrollmentService {
       throw new Error(`Team category (${team.category}) does not match tournament category (${tournament.category})`);
     }
 
-    // Un equipo puede inscribirse en varios torneos, pero no repetirse en el mismo.
+      // Un equipo puede inscribirse en varios torneos, pero tiene una sola inscripción por torneo.
     const teamEnrollments = await this.enrollmentRepository.getEnrollmentsByTeamId(data.teamId);
-    if (teamEnrollments.some(enrollment => enrollment.tournamentId === data.tournamentId)) {
+    const previous = teamEnrollments.filter(enrollment => enrollment.tournamentId === data.tournamentId);
+
+    if (previous.some(enrollment => enrollment.status === 'active')) {
       throw new Error('Team is already enrolled in this tournament');
+    }
+
+    // Si ya tuvo una inscripción en este torneo (retirada), se reactiva la misma en vez de crear otra.
+    if (previous.length > 0) {
+      const reactivated = await this.enrollmentRepository.reactivateEnrollment(previous[0].id, new Date());
+      if (!reactivated) {
+        throw new Error('Could not reactivate the enrollment');
+      }
+      return reactivated;
     }
 
     return await this.enrollmentRepository.createEnrollment({

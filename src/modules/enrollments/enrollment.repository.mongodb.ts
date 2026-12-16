@@ -53,7 +53,7 @@ export class EnrollmentRepositoryMongodb implements EnrollmentRepository {
     // Traemos todo el historial del equipo
     const enrollments = await this.db().collection('enrollments').find({
       teamId
-    }).toArray();
+    }).sort({ enrollmentDate: -1 }).toArray();
 
     return enrollments.map(enrollment => this.toEnrollment(enrollment));
   }
@@ -85,7 +85,17 @@ export class EnrollmentRepositoryMongodb implements EnrollmentRepository {
 
     return this.toEnrollment(result);
   }
+  async reactivateEnrollment(id: string, enrollmentDate: Date): Promise<Enrollment | null> {
+    const result = await this.db().collection('enrollments').findOneAndUpdate(
+      { _id: new ObjectId(id), status: { $ne: 'active' } },
+      { $set: { status: 'active', enrollmentDate } },
+      { returnDocument: 'after' }
+    );
 
+    if (!result) return null;
+
+    return this.toEnrollment(result);
+  }
   async deleteEnrollment(id: string): Promise<boolean> {
     const result = await this.db().collection('enrollments').deleteOne({
       _id: new ObjectId(id)

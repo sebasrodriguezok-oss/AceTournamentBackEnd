@@ -7,6 +7,7 @@ export interface EnrollmentRepository {
   getEnrollmentsByTeamId(teamId: string): Promise<Enrollment[]>;
   createEnrollment(enrollment: Omit<Enrollment, 'id'>): Promise<Enrollment>;
   updateEnrollmentStatus(id: string, status: Enrollment['status']): Promise<Enrollment | null>;
+  reactivateEnrollment(id: string, enrollmentDate: Date): Promise<Enrollment | null>;
   deleteEnrollment(id: string): Promise<boolean>;
   deleteEnrollmentsByTournamentId(tournamentId: string): Promise<number>;
 }

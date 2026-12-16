@@ -16,7 +16,7 @@ export class TournamentRepositoryMongodb implements TournamentRepository {
   }
 
   async getTournaments(): Promise<Tournament[]> {
-    const tournaments = await this.db().collection('tournaments').find().toArray();
+    const tournaments = await this.db().collection('tournaments').find().sort({ _id: -1 }).toArray();
     return tournaments.map(tournament => ({
       id: tournament._id.toString(),
       name: tournament.name,

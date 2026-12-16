@@ -4,4 +4,4 @@ export interface Team {
   category: string;
   coach?: string;
   playerCount: number;
-}
+} 

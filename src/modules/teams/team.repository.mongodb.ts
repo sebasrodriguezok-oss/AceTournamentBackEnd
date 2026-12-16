@@ -15,7 +15,7 @@ export class TeamRepositoryMongodb implements TeamRepository {
   }
 
   async getTeams(): Promise<Team[]> {
-    const teams = await this.db().collection('teams').find().toArray();
+    const teams = await this.db().collection('teams').find().sort({ _id: -1 }).toArray();
 
     return teams.map(team => ({
       id: team._id.toString(),

@@ -95,7 +95,6 @@ export class App {
     );
     const enrollmentController = new EnrollmentController(enrollmentService);
     const enrollmentRoutes = new EnrollmentRoutes(enrollmentController);
-
     const standingRepository = new StandingRepositoryMongodb(this.mongoClient);
     const standingService = new StandingService(
       standingRepository,
